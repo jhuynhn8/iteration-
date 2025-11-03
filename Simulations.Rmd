@@ -1,0 +1,84 @@
+---
+title: "Simulations"
+output: html_document
+date: "2025-10-30"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(readxl)
+library(rvest)
+```
+
+# Simulations notes 
+
+**Repeated Sampling**
+
+* Is a coneptual framework that underlies almost all of statistics 
+  * repeatedly draw random samples of the same size from a population 
+  * For each sample, computer the mean 
+  * The distribtion of the sample mean converges to a Normal Distribution 
+  
+* Repeated sampling doesn't happen in reality 
+  * Data are difficult and expensive to collect 
+  * You get your data, and that's pretty much it 
+  
+* Basic idea is to generate repeated samples under a process you design 
+
+
+Process from Previous Lecture: Writing Functions 
+Importing an sourcing an R script file with our function in it. 
+
+```{r}
+source("source/sim_mean_sd.R")
+sim_mean_sd(mu=48,50)
+```
+
+Load key packages and source necessary files. 
+
+```{r}
+library(tidyverse)
+source("source/sim_mean_sd.R")
+```
+
+We can "simulate" by running our function 
+```{r}
+sim_mean_sd(n_subj=400)
+```
+
+Can i "verify" the central limit theorem ? Showing that we get to a normal distribution. 
+
+```{r}
+output = vector("list", length=100)
+for (i in 1:100){
+  output[[i]]=sim_mean_sd(30)
+}
+
+output %>% 
+  bind_rows() %>% 
+  ggplot(aes(x=mu_hat))+
+  geom_density()
+```
+
+Try to repeat with a map statement 
+```{r}
+sim_results_df=
+  expand_grid(
+    iter=1:100,
+    sample_size=c(30,60,90,120)
+  ) %>% 
+  mutate(
+    results=map(sample_size,sim_mean_sd)
+  ) %>% 
+  unnest(results)
+
+sim_results_df
+```
+
+* We simulate a dataset many times, compute statistics each time, and then combine the results into one data frame so we can see how much the statistics change from sample to sample.
+
+* Think of a column full of little boxes (each box contains a tiny table). Unnest() opens all the boxes and lays the tiny tables out into one big table.
+
+
+
